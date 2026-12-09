@@ -1,0 +1,67 @@
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/manrope";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens (RGB triplets). Change --accent to rebrand. */
+:root {
+  --font-sans: "Manrope Variable";
+  --font-display: "Sora Variable";
+  --bg: 246 244 242;
+  --surface: 255 255 255;
+  --raised: 239 236 233;
+  --line: 224 219 214;
+  --fg: 24 20 22;
+  --muted: 110 102 106;
+  --accent: 214 40 57;
+  --accent-fg: 255 255 255;
+  --ok: 22 150 98;
+  --warn: 196 132 14;
+  color-scheme: light;
+}
+.dark {
+  --bg: 12 11 14;
+  --surface: 21 19 24;
+  --raised: 31 28 35;
+  --line: 45 41 50;
+  --fg: 240 236 238;
+  --muted: 150 142 150;
+  --accent: 239 59 69;
+  --accent-fg: 255 255 255;
+  --ok: 52 199 128;
+  --warn: 240 180 60;
+  color-scheme: dark;
+}
+
+html, body { background: rgb(var(--bg)); color: rgb(var(--fg)); }
+body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .font-display { font-family: var(--font-display), var(--font-sans), sans-serif; letter-spacing: -0.02em; }
+::selection { background: rgb(var(--accent) / 0.35); }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-accent text-accent-fg hover:brightness-110 shadow-[0_6px_20px_-8px_rgb(var(--accent)/.8)]; }
+  .btn-ghost { @apply btn text-fg hover:bg-raised; }
+  .btn-outline { @apply btn border border-line hover:bg-raised; }
+  .input { @apply w-full rounded-xl border border-line bg-raised/60 px-3 py-2 text-sm outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/25; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-medium transition hover:border-accent/60; }
+  .chip-on { @apply border-accent bg-accent/15 text-accent; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-muted; }
+  .skeleton { @apply relative overflow-hidden rounded-xl bg-raised; }
+  .skeleton::after { content: ""; @apply absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite] bg-gradient-to-r from-transparent via-white/5 to-transparent; }
+}
+
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { scrollbar-width: none; }
+.prose-chat p { margin: .5em 0; }
+.prose-chat ul, .prose-chat ol { margin: .5em 0; padding-left: 1.25em; }
+.prose-chat ul { list-style: disc; } .prose-chat ol { list-style: decimal; }
+.prose-chat li { margin: .2em 0; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 700; margin: .9em 0 .3em; font-size: 1.05em; }
+.prose-chat a { color: rgb(var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
+.prose-chat strong { font-weight: 700; }
+.prose-chat table { width: 100%; border-collapse: collapse; margin: .6em 0; font-size: .9em; }
+.prose-chat th, .prose-chat td { border: 1px solid rgb(var(--line)); padding: .35em .5em; text-align: left; }
+.prose-chat code { background: rgb(var(--raised)); padding: .1em .3em; border-radius: .3em; font-size: .9em; }

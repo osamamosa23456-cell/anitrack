@@ -59,8 +59,8 @@ export async function resolvePending(db: SupabaseClient, userId: string, batch =
       results.push({ title: row.title, matched: null, state: `error: ${(e as Error).message}` });
       break; // likely rate-limited; try again on the next call
     }
-    // Prefer TV series; fall back to the best search match.
-    const best = candidates.find((m) => m.format === "TV") ?? candidates[0];
+    // Take the best search match that is a series (TV or ONA); skip OVAs, specials and movies.
+    const best = candidates.find((m) => ["TV", "ONA", "TV_SHORT"].includes(m.format ?? "")) ?? candidates[0];
     if (!best) {
       await db.from("list_entries").update({ match_state: "not_found" }).eq("id", row.id);
       results.push({ title: row.title, matched: null, state: "not_found" });

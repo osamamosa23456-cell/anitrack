@@ -198,7 +198,7 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
         source_material: m.source,
         start_date: m.startDate,
         end_date: m.endDate,
-        studios: m.studios.nodes.filter((s) => s.isAnimationStudio).map((s) => s.name),
+        studios: (m.studios?.nodes ?? []).filter((s) => s.isAnimationStudio).map((s) => s.name),
         tags: m.tags.filter((t) => spoilersOk || !(t.isMediaSpoiler || t.isGeneralSpoiler)).slice(0, 15).map((t) => `${t.name} (${t.rank}%)`),
         related: m.relations.edges.map((e) => ({
           relation: e.relationType,

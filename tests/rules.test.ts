@@ -104,3 +104,20 @@ test("stats are computed from entries", () => {
   assert.equal(s.undatedCompletions, 1);
   assert.equal(s.monthlyActivity.find((m) => m.month === "2026-11")!.episodes, 3);
 });
+
+import { parseCharacterDescription, formatBirthday } from "../src/lib/character-text.ts";
+
+test("character descriptions hide spoilers", () => {
+  const r = parseCharacterDescription("__Height:__ 170 cm\n\nA kind girl. ~!She is secretly the demon lord.!~ She likes tea. ~!Dies in episode 12!~");
+  assert.equal(r.spoilers.length, 2);
+  assert.equal(r.spoilers[0], "She is secretly the demon lord.");
+  assert.ok(!r.markdown.includes("demon lord"));
+  assert.ok(r.markdown.includes("[spoiler](#spoiler-0)"));
+  assert.ok(r.markdown.includes("__Height:__ 170 cm"));
+  const unclosed = parseCharacterDescription("Intro. ~!Secret with no end");
+  assert.equal(unclosed.spoilers[0], "Secret with no end");
+  assert.ok(!unclosed.markdown.includes("Secret"));
+  assert.equal(parseCharacterDescription(null).markdown, "");
+  assert.equal(formatBirthday({ year: null, month: 3, day: 14 }), "14 March");
+  assert.equal(formatBirthday(null), null);
+});

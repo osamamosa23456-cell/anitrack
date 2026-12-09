@@ -7,6 +7,7 @@ import type { MediaDetail } from "@/lib/anilist";
 import { useProfile, useTracker } from "@/components/providers";
 import { AnimeCard, Cover, EntryEditor, FORMAT_LABEL, MEDIA_STATUS_LABEL, ProgressControl, Rail, SEASON_LABEL, StatusMenu, titleOf } from "@/components/anime";
 import { cn, ErrorBox, Section, StatusBadge } from "@/components/ui";
+import { CharactersSection } from "@/components/characters";
 
 const cleanDesc = (html: string | null) =>
   (html ?? "")
@@ -43,7 +44,7 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
   const desc = cleanDesc(m.description);
   const tags = m.tags.filter((t) => showSpoilers || !(t.isMediaSpoiler || t.isGeneralSpoiler));
   const hiddenTags = m.tags.length - m.tags.filter((t) => !(t.isMediaSpoiler || t.isGeneralSpoiler)).length;
-  const studios = m.studios.nodes.filter((s) => s.isAnimationStudio).map((s) => s.name);
+  const studios = (m.studios?.nodes ?? []).filter((s) => s.isAnimationStudio).map((s) => s.name);
 
   const info: [string, React.ReactNode][] = [
     ["Format", m.format ? FORMAT_LABEL[m.format] ?? m.format : null],
@@ -121,6 +122,8 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
               </>
             ) : <p className="text-sm text-muted">No synopsis available.</p>}
           </Section>
+
+          <CharactersSection mediaId={m.id} />
 
           {m.tags.length > 0 && (
             <Section title="Tags">

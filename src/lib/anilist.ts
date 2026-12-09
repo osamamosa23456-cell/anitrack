@@ -186,6 +186,43 @@ export async function getMedia(id: number): Promise<MediaDetail | null> {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Characters & voice actors
+// ---------------------------------------------------------------------------
+export interface Staff { id: number; name: { full: string | null; native: string | null }; image: { large: string | null }; languageV2: string | null; siteUrl: string }
+export interface Character {
+  id: number;
+  name: { full: string | null; native: string | null; alternative: string[]; alternativeSpoiler: string[] };
+  image: { large: string | null };
+  description: string | null;
+  gender: string | null;
+  age: string | null;
+  bloodType: string | null;
+  dateOfBirth: { year: number | null; month: number | null; day: number | null };
+  siteUrl: string;
+}
+export interface CharacterEdge { role: "MAIN" | "SUPPORTING" | "BACKGROUND"; node: Character; japanese: Staff[]; english: Staff[] }
+
+const STAFF = "id name { full native } image { large } languageV2 siteUrl";
+
+export async function getCharacters(id: number, page = 1, perPage = 25) {
+  const q = `query ($id:Int, $page:Int, $perPage:Int) { Media(id:$id, type:ANIME) { id
+    characters(page:$page, perPage:$perPage, sort:[ROLE, RELEVANCE, ID]) {
+      pageInfo { hasNextPage currentPage }
+      edges {
+        role
+        node { id name { full native alternative alternativeSpoiler } image { large } description(asHtml:false)
+               gender age bloodType dateOfBirth { year month day } siteUrl }
+        japanese: voiceActors(language:JAPANESE, sort:[RELEVANCE, ID]) { ${STAFF} }
+        english: voiceActors(language:ENGLISH, sort:[RELEVANCE, ID]) { ${STAFF} }
+      }
+    } } }`;
+  const data = await anilist<{ Media: { characters: { pageInfo: { hasNextPage: boolean; currentPage: number }; edges: CharacterEdge[] } } | null }>(
+    q, { id, page, perPage }, 6 * 3600 * 1000,
+  );
+  return data.Media?.characters ?? { pageInfo: { hasNextPage: false, currentPage: page }, edges: [] };
+}
+
 export async function getMediaWithTags(ids: number[]) {
   if (!ids.length) return [] as (MediaCard & { tags: Tag[] })[];
   const out: (MediaCard & { tags: Tag[] })[] = [];

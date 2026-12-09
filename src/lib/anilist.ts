@@ -169,13 +169,14 @@ export async function getMedia(id: number): Promise<MediaDetail | null> {
     endDate { year month day }
     trailer { id site }
     tags { name rank isMediaSpoiler isGeneralSpoiler category }
-    studios { nodes { name isAnimationStudio } }
+    allStudios: studios { nodes { name isAnimationStudio } }
     relations { edges { relationType(version:2) node { ${CARD} type } } }
     recommendations(sort:RATING_DESC, perPage:12) { nodes { rating mediaRecommendation { ${CARD} } } }
   } }`;
   try {
-    const data = await anilist<{ Media: MediaDetail & { relations: { edges: { node: { type?: string } }[] } } }>(q, { id });
-    const m = data.Media;
+    const data = await anilist<{ Media: MediaDetail & { allStudios: MediaDetail["studios"] } }>(q, { id });
+    const { allStudios, ...rest } = data.Media;
+    const m: MediaDetail = { ...rest, studios: allStudios };
     // Keep only anime relations (drop manga/novel sources).
     m.relations.edges = m.relations.edges.filter((e) => (e.node as { type?: string }).type === "ANIME");
     return m;

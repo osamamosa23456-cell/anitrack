@@ -187,3 +187,11 @@ create policy "own messages" on public.chat_messages
 drop policy if exists "own actions" on public.pending_actions;
 create policy "own actions" on public.pending_actions
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- API access. Newer Supabase projects may not grant table access to the API
+-- roles automatically, so grant it explicitly (RLS above still limits rows).
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;

@@ -72,8 +72,8 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4">
-      <div className="planet -bottom-[70vh] left-1/2 h-[100vh] w-[100vh] -translate-x-1/2 opacity-70" />
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4">
+      <div className="planet -z-10 -bottom-[70vh] left-1/2 h-[100vh] w-[100vh] -translate-x-1/2 opacity-70" />
       <div className="relative mb-8 text-center">
         <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-accent font-display text-xl font-extrabold text-accent-fg">{BRAND.short}</span>
         <h1 className="text-3xl font-bold">{BRAND.name}</h1>

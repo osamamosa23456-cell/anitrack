@@ -51,7 +51,7 @@ export function StatusMenu({ media, compact, className }: { media: Pick<MediaCar
   };
   const options: EntryStatus[] = [...LIST_STATUSES, "NOT_INTERESTED"];
   return (
-    <div ref={ref} className={cn("relative", className)} onClick={(e) => e.preventDefault()}>
+    <div ref={ref} className={className?.includes("absolute") ? className : cn("relative", className)} onClick={(e) => e.preventDefault()}>
       <button
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); }}
         className={cn(compact ? "grid h-8 w-8 place-items-center rounded-full bg-black/70 text-white backdrop-blur hover:bg-accent" : entry ? "btn-outline" : "btn-primary")}

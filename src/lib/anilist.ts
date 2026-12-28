@@ -8,6 +8,8 @@ import type { MediaCore, MediaStatus } from "./types";
 const ENDPOINT = process.env.ANILIST_ENDPOINT || "https://graphql.anilist.co";
 const cache = new Map<string, { at: number; data: unknown }>();
 const TTL_MS = 30 * 60 * 1000;
+/** Pages people look at directly stay within five minutes of AniList. */
+export const LIVE_TTL = 5 * 60 * 1000;
 
 export class AniListError extends Error {}
 
@@ -50,6 +52,9 @@ export async function anilist<T>(query: string, variables: Record<string, unknow
 export interface Title { romaji: string | null; english: string | null; native: string | null; userPreferred?: string | null }
 export interface MediaCard {
   id: number;
+  type?: "ANIME" | "MANGA";
+  chapters?: number | null;
+  volumes?: number | null;
   title: Title;
   synonyms?: string[];
   coverImage: { extraLarge: string | null; large: string | null; color: string | null };
@@ -81,8 +86,8 @@ export interface MediaDetail extends MediaCard {
   recommendations: { nodes: { rating: number; mediaRecommendation: MediaCard | null }[] };
 }
 
-const CARD = `
-  id title { romaji english native userPreferred } synonyms
+export const CARD = `
+  id type chapters volumes title { romaji english native userPreferred } synonyms
   coverImage { extraLarge large color } bannerImage
   format status episodes duration season seasonYear averageScore popularity genres
   startDate { year month day }
@@ -124,7 +129,13 @@ export function cleanDescription(html: string | null): string {
 // Queries
 // ---------------------------------------------------------------------------
 export interface BrowseParams {
+  type?: "ANIME" | "MANGA";
   search?: string;
+  notGenres?: string[];
+  tags?: string[];
+  country?: string;
+  source?: string;
+  minScore?: number;
   genres?: string[];
   year?: number;
   season?: string;
@@ -138,32 +149,40 @@ export interface BrowseParams {
 }
 
 export async function browse(p: BrowseParams) {
-  const q = `query ($page:Int,$perPage:Int,$search:String,$genres:[String],$year:Int,$season:MediaSeason,$format:MediaFormat,$status:MediaStatus,$sort:[MediaSort],$notIn:[Int],$ids:[Int]) {
+  const q = `query ($page:Int,$perPage:Int,$search:String,$genres:[String],$year:Int,$season:MediaSeason,$format:MediaFormat,$status:MediaStatus,$sort:[MediaSort],$notIn:[Int],$ids:[Int],$type:MediaType,$notGenres:[String],$tags:[String],$country:CountryCode,$source:MediaSource,$minScore:Int,$started:String) {
     Page(page:$page, perPage:$perPage) {
       pageInfo { hasNextPage currentPage }
-      media(type:ANIME, isAdult:false, search:$search, genre_in:$genres, seasonYear:$year, season:$season,
+      media(type:$type, isAdult:false, genre_not_in:$notGenres, tag_in:$tags, countryOfOrigin:$country, source:$source, averageScore_greater:$minScore, startDate_like:$started, search:$search, genre_in:$genres, seasonYear:$year, season:$season,
             format:$format, status:$status, sort:$sort, id_not_in:$notIn, id_in:$ids) { ${CARD} }
     }
   }`;
   const vars: Record<string, unknown> = {
+    type: p.type ?? "ANIME",
     page: p.page ?? 1,
     perPage: p.perPage ?? 24,
     sort: p.sort ?? (p.search ? ["SEARCH_MATCH"] : ["POPULARITY_DESC"]),
   };
   if (p.search) vars.search = p.search;
   if (p.genres?.length) vars.genres = p.genres;
-  if (p.year) vars.year = p.year;
+  // Manga has no season year, so match on the start date instead.
+  if (p.year && p.type === "MANGA") vars.started = `${p.year}%`;
+  else if (p.year) vars.year = p.year;
+  if (p.notGenres?.length) vars.notGenres = p.notGenres;
+  if (p.tags?.length) vars.tags = p.tags;
+  if (p.country) vars.country = p.country;
+  if (p.source) vars.source = p.source;
+  if (p.minScore) vars.minScore = p.minScore - 1;
   if (p.season) vars.season = p.season;
   if (p.format) vars.format = p.format;
   if (p.status) vars.status = p.status;
   if (p.excludeIds?.length) vars.notIn = p.excludeIds;
   if (p.ids?.length) vars.ids = p.ids;
-  const data = await anilist<{ Page: { pageInfo: { hasNextPage: boolean; currentPage: number }; media: MediaCard[] } }>(q, vars);
+  const data = await anilist<{ Page: { pageInfo: { hasNextPage: boolean; currentPage: number }; media: MediaCard[] } }>(q, vars, LIVE_TTL);
   return data.Page;
 }
 
-export async function getMedia(id: number): Promise<MediaDetail | null> {
-  const q = `query ($id:Int) { Media(id:$id, type:ANIME) {
+export async function getMedia(id: number, anyType = false): Promise<MediaDetail | null> {
+  const q = `query ($id:Int${anyType ? "" : ",$type:MediaType=ANIME"}) { Media(id:$id${anyType ? "" : ",type:$type"}) {
     ${CARD}
     description(asHtml:false) meanScore source siteUrl
     endDate { year month day }
@@ -174,11 +193,11 @@ export async function getMedia(id: number): Promise<MediaDetail | null> {
     recommendations(sort:RATING_DESC, perPage:12) { nodes { rating mediaRecommendation { ${CARD} } } }
   } }`;
   try {
-    const data = await anilist<{ Media: MediaDetail & { allStudios: MediaDetail["studios"] } }>(q, { id });
+    const data = await anilist<{ Media: MediaDetail & { allStudios: MediaDetail["studios"] } }>(q, { id }, LIVE_TTL);
     const { allStudios, ...rest } = data.Media;
     const m: MediaDetail = { ...rest, studios: allStudios };
-    // Keep only anime relations (drop manga/novel sources).
-    m.relations.edges = m.relations.edges.filter((e) => (e.node as { type?: string }).type === "ANIME");
+    // The tracker and AI only deal in anime; detail pages show every relation.
+    if (!anyType) m.relations.edges = m.relations.edges.filter((e) => (e.node as { type?: string }).type === "ANIME");
     return m;
   } catch (e) {
     if (e instanceof AniListError && /not found/i.test(e.message)) return null;
@@ -206,7 +225,7 @@ export interface CharacterEdge { role: "MAIN" | "SUPPORTING" | "BACKGROUND"; nod
 const STAFF = "id name { full native } image { large } languageV2 siteUrl";
 
 export async function getCharacters(id: number, page = 1, perPage = 25) {
-  const q = `query ($id:Int, $page:Int, $perPage:Int) { Media(id:$id, type:ANIME) { id
+  const q = `query ($id:Int, $page:Int, $perPage:Int) { Media(id:$id) { id
     characters(page:$page, perPage:$perPage, sort:[ROLE, RELEVANCE, ID]) {
       pageInfo { hasNextPage currentPage }
       edges {

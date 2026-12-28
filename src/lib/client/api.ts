@@ -34,6 +34,20 @@ export function useFetch<T>(path: string | null, deps: unknown[] = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, ...deps]);
   useEffect(() => { load(); }, [load]);
+  // AniList data quietly refreshes every five minutes and when the tab is reopened.
+  useEffect(() => {
+    if (!path?.startsWith("/api/anilist/")) return;
+    let last = Date.now();
+    const tick = async () => {
+      if (document.hidden || Date.now() - last < 5 * 60 * 1000) return;
+      last = Date.now();
+      const n = seq.current;
+      try { const d = await api<T>(path); if (n === seq.current) { setData(d); setError(null); } } catch { /* keep what is on screen */ }
+    };
+    const timer = setInterval(tick, 30_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+  }, [path]);
   return { data, error, loading, reload: load, setData };
 }
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  BarChart3, Bot, CalendarDays, Compass, Home, LibraryBig, LogOut, Menu, Moon, Search, Settings, Sparkles, Sun, X,
+  BarChart3, Bot, CalendarClock, CalendarDays, Compass, Home, LibraryBig, LogOut, Menu, Moon, Search, Settings, Sparkles, Sun, X,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { api } from "@/lib/client/api";
@@ -17,6 +17,7 @@ export const NAV = [
   { href: "/discover", label: "Discover", icon: Compass },
   { href: "/recommendations", label: "For You", icon: Sparkles },
   { href: "/seasonal", label: "Seasonal", icon: CalendarDays },
+  { href: "/schedule", label: "Airing Schedule", icon: CalendarClock },
   { href: "/stats", label: "Statistics", icon: BarChart3 },
   { href: "/ask", label: "Ask AI", icon: Bot },
   { href: "/settings", label: "Profile & Settings", icon: Settings },
@@ -67,7 +68,7 @@ function GlobalSearch() {
       }}
     >
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-      <input className="input pl-9" placeholder="Search anime…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search anime" />
+      <input className="input pl-9" placeholder="Search anime, then filter…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search anime" />
     </form>
   );
 }

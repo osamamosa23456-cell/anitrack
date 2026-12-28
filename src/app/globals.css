@@ -8,39 +8,60 @@
 :root {
   --font-sans: "Manrope Variable";
   --font-display: "Sora Variable";
-  --bg: 246 244 242;
+  --bg: 246 242 250;
   --surface: 255 255 255;
-  --raised: 239 236 233;
-  --line: 224 219 214;
-  --fg: 24 20 22;
-  --muted: 110 102 106;
-  --accent: 214 40 57;
+  --raised: 237 230 243;
+  --line: 217 206 228;
+  --fg: 32 20 44;
+  --muted: 104 88 118;
+  --accent: 160 78 0;
   --accent-fg: 255 255 255;
-  --ok: 22 150 98;
+  --nebula: 200 60 120;
+  --star: 120 90 150;
+  --ok: 18 130 86;
   --warn: 196 132 14;
   color-scheme: light;
 }
 .dark {
-  --bg: 12 11 14;
-  --surface: 21 19 24;
-  --raised: 31 28 35;
-  --line: 45 41 50;
-  --fg: 240 236 238;
-  --muted: 150 142 150;
-  --accent: 239 59 69;
-  --accent-fg: 255 255 255;
-  --ok: 52 199 128;
-  --warn: 240 180 60;
+  --bg: 11 8 20;
+  --surface: 24 17 37;
+  --raised: 39 28 56;
+  --line: 62 46 84;
+  --fg: 245 238 248;
+  --muted: 176 158 190;
+  --accent: 255 186 82;
+  --accent-fg: 38 20 4;
+  --nebula: 214 62 126;
+  --star: 255 244 224;
+  --ok: 72 200 140;
+  --warn: 255 208 110;
   color-scheme: dark;
 }
 
-html, body { background: rgb(var(--bg)); color: rgb(var(--fg)); }
+html { background: rgb(var(--bg)); color: rgb(var(--fg)); }
 body { font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+/* Night sky: two star layers at different spacings over a nebula glow. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1.5px 1.5px at 40px 60px, rgb(var(--star) / .8), transparent),
+    radial-gradient(1px 1px at 150px 190px, rgb(var(--star) / .6), transparent),
+    radial-gradient(1px 1px at 230px 30px, rgb(var(--star) / .5), transparent),
+    radial-gradient(2px 2px at 310px 240px, rgb(var(--accent) / .7), transparent),
+    radial-gradient(1px 1px at 90px 330px, rgb(var(--star) / .6), transparent),
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgb(var(--nebula) / .2), transparent),
+    radial-gradient(ellipse 60% 50% at 0% 100%, rgb(var(--accent) / .09), transparent);
+  background-size: 370px 410px, 290px 310px, 430px 370px, 530px 470px, 330px 450px, 100% 100%, 100% 100%;
+}
+/* A lit planet edge, used on the home hero and the sign-in page. */
+.planet { position: absolute; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(circle at 32% 28%, rgb(var(--accent)), rgb(var(--nebula)) 42%, rgb(var(--bg)) 78%); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 h1, h2, h3, .font-display { font-family: var(--font-display), var(--font-sans), sans-serif; letter-spacing: -0.02em; }
 ::selection { background: rgb(var(--accent) / 0.35); }
 
 @layer components {
-  .card { @apply rounded-2xl border border-line bg-surface; }
+  .card { @apply rounded-2xl border border-line bg-surface/90; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none; }
   .btn-primary { @apply btn bg-accent text-accent-fg hover:brightness-110 shadow-[0_6px_20px_-8px_rgb(var(--accent)/.8)]; }
   .btn-ghost { @apply btn text-fg hover:bg-raised; }
@@ -48,7 +69,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display), var(--font-sans), 
   .input { @apply w-full rounded-xl border border-line bg-raised/60 px-3 py-2 text-sm outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/25; }
   .chip { @apply inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-medium transition hover:border-accent/60; }
   .chip-on { @apply border-accent bg-accent/15 text-accent; }
-  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-muted; }
+  .label { @apply mb-1 block text-sm font-semibold text-muted; }
   .skeleton { @apply relative overflow-hidden rounded-xl bg-raised; }
   .skeleton::after { content: ""; @apply absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite] bg-gradient-to-r from-transparent via-white/5 to-transparent; }
 }

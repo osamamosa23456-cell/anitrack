@@ -131,7 +131,7 @@ export async function rematchEntry(db: DB, userId: string, id: string, anilistId
 }
 
 /** Refresh cached metadata older than `maxAgeHours` (airing shows change episode counts). */
-export async function refreshStaleMedia(db: DB, userId: string, maxAgeHours = 72) {
+export async function refreshStaleMedia(db: DB, userId: string, maxAgeHours = 6) {
   const cutoff = new Date(Date.now() - maxAgeHours * 3600 * 1000).toISOString();
   const { data } = await db
     .from("list_entries")

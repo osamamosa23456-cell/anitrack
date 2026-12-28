@@ -76,17 +76,17 @@ export function CardGridSkeleton({ n = 12 }: { n?: number }) {
 
 const STATUS_STYLE: Record<EntryStatus, string> = {
   WATCHING: "bg-accent text-accent-fg",
-  COMPLETED: "bg-ok/90 text-white",
-  PLANNING: "bg-sky-500/85 text-white",
-  PAUSED: "bg-warn/90 text-black",
+  COMPLETED: "bg-emerald-700 text-white",
+  PLANNING: "bg-sky-700 text-white",
+  PAUSED: "bg-rose-300 text-black",
   DROPPED: "bg-zinc-500/90 text-white",
-  NEEDS_CONFIRMATION: "bg-violet-500/90 text-white",
-  NEEDS_REVIEW: "bg-violet-500/90 text-white",
+  NEEDS_CONFIRMATION: "bg-violet-700 text-white",
+  NEEDS_REVIEW: "bg-violet-700 text-white",
   NOT_WATCHED: "bg-zinc-700/90 text-zinc-100",
   NOT_INTERESTED: "bg-zinc-800/90 text-zinc-300",
 };
 export const STATUS_DOT: Record<EntryStatus, string> = {
-  WATCHING: "bg-accent", COMPLETED: "bg-ok", PLANNING: "bg-sky-500", PAUSED: "bg-warn", DROPPED: "bg-zinc-500",
+  WATCHING: "bg-accent", COMPLETED: "bg-ok", PLANNING: "bg-sky-500", PAUSED: "bg-rose-300", DROPPED: "bg-zinc-500",
   NEEDS_CONFIRMATION: "bg-violet-500", NEEDS_REVIEW: "bg-violet-500", NOT_WATCHED: "bg-zinc-600", NOT_INTERESTED: "bg-zinc-700",
 };
 

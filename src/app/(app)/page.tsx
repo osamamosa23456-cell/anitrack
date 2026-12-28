@@ -10,6 +10,7 @@ import type { TasteMatch } from "@/lib/recommend";
 import type { EntryWithMedia } from "@/lib/types";
 import { useProfile, useTracker } from "@/components/providers";
 import { AnimeCard, Cover, EntryEditor, ProgressControl, Rail } from "@/components/anime";
+import { NextUp } from "@/components/schedule";
 import { EmptyState, ErrorBox, Section, StatusBadge } from "@/components/ui";
 
 function RailSkeleton() {
@@ -72,7 +73,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative mb-10 overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/25 blur-[90px]" />
+        <div className="planet -right-24 -top-40 h-80 w-80 opacity-50" />
         <div className="relative grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
             <p className="text-sm font-semibold text-accent">{greet}</p>
@@ -136,6 +137,8 @@ export default function HomePage() {
           <EmptyState title="You're not watching anything right now" body="Start something from your recommendations or Discover." action={<Link href="/recommendations" className="btn-primary"><Sparkles className="h-4 w-4" />Get recommendations</Link>} />
         )}
       </Section>
+
+      <NextUp />
 
       <Section title="Recommended for you" href="/recommendations">
         {recs.loading || (!recs.data && !recs.error) ? <RailSkeleton /> : recs.error ? <ErrorBox message={recs.error} retry={recs.reload} /> : (

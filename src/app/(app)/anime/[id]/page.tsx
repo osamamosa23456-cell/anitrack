@@ -8,6 +8,7 @@ import { useProfile, useTracker } from "@/components/providers";
 import { AnimeCard, Cover, EntryEditor, FORMAT_LABEL, MEDIA_STATUS_LABEL, ProgressControl, Rail, SEASON_LABEL, StatusMenu, titleOf } from "@/components/anime";
 import { cn, ErrorBox, Section, StatusBadge } from "@/components/ui";
 import { CharactersSection } from "@/components/characters";
+import { MediaExtras } from "@/components/media-extras";
 
 const cleanDesc = (html: string | null) =>
   (html ?? "")
@@ -18,7 +19,7 @@ const cleanDesc = (html: string | null) =>
 const fmtDate = (d?: { year: number | null; month: number | null; day: number | null }) =>
   d?.year ? new Date(d.year, (d.month ?? 1) - 1, d.day ?? 1).toLocaleDateString(undefined, { year: "numeric", month: d.month ? "short" : undefined, day: d.day ? "numeric" : undefined }) : null;
 
-const RELATION_LABEL: Record<string, string> = { SEQUEL: "Sequel", PREQUEL: "Prequel", SIDE_STORY: "Side story", SPIN_OFF: "Spin-off", ALTERNATIVE: "Alternative", PARENT: "Parent", SUMMARY: "Summary", OTHER: "Other", CHARACTER: "Character", SOURCE: "Source", COMPILATION: "Compilation", CONTAINS: "Contains" };
+const RELATION_LABEL: Record<string, string> = { SEQUEL: "Sequel", PREQUEL: "Prequel", SIDE_STORY: "Side story", SPIN_OFF: "Spin-off", ALTERNATIVE: "Alternative", PARENT: "Parent", SUMMARY: "Summary", OTHER: "Other", CHARACTER: "Character", SOURCE: "Source", ADAPTATION: "Adaptation", COMPILATION: "Compilation", CONTAINS: "Contains" };
 
 export default function AnimePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -38,7 +39,8 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
   if (error || !data) return <ErrorBox message={error ?? "Not found"} retry={reload} />;
 
   const m = data.media;
-  const entry = byMedia.get(m.id);
+  const isManga = m.type === "MANGA";
+  const entry = isManga ? undefined : byMedia.get(m.id);
   const title = titleOf(m, profile?.title_language);
   const altTitles = [...new Set([m.title.romaji, m.title.english, m.title.native, ...(m.synonyms ?? [])].filter((t): t is string => Boolean(t) && t !== title))];
   const desc = cleanDesc(m.description);
@@ -49,8 +51,10 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
   const info: [string, React.ReactNode][] = [
     ["Format", m.format ? FORMAT_LABEL[m.format] ?? m.format : null],
     ["Episodes", m.episodes ?? (m.status === "RELEASING" ? "Airing (total TBA)" : null)],
+    ["Chapters", m.chapters],
+    ["Volumes", m.volumes],
     ["Episode length", m.duration ? `${m.duration} min` : null],
-    ["Status", m.status ? MEDIA_STATUS_LABEL[m.status] : null],
+    ["Status", m.status ? (isManga && m.status === "RELEASING" ? "Publishing" : MEDIA_STATUS_LABEL[m.status]) : null],
     ["Next episode", m.nextAiringEpisode ? `Ep ${m.nextAiringEpisode.episode} · ${new Date(m.nextAiringEpisode.airingAt * 1000).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}` : null],
     ["Season", m.season && m.seasonYear ? `${SEASON_LABEL[m.season]} ${m.seasonYear}` : m.seasonYear],
     ["Start date", fmtDate(m.startDate)],
@@ -58,6 +62,7 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
     ["Studio", studios.join(", ") || null],
     ["Source", m.source ? m.source.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : null],
     ["Average score", m.averageScore ? `${m.averageScore}%` : null],
+    ["Mean score", m.meanScore ? `${m.meanScore}%` : null],
     ["Popularity", m.popularity ? m.popularity.toLocaleString() : null],
   ];
 
@@ -76,10 +81,10 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
           <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
           {altTitles.length > 0 && <p className="mt-1 line-clamp-2 text-sm text-muted">{altTitles.join(" · ")}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
-            {m.genres.map((g) => <Link key={g} href={`/discover?genres=${encodeURIComponent(g)}`} className="chip">{g}</Link>)}
+            {m.genres.map((g) => <Link key={g} href={`/discover?${isManga ? "type=MANGA&" : ""}genres=${encodeURIComponent(g)}`} className="chip">{g}</Link>)}
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <StatusMenu media={m} />
+            {!isManga && <StatusMenu media={m} />}
             {entry && <button className="btn-outline" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" />Edit entry</button>}
             {entry && (
               <button className={cn("btn-outline", entry.favourite && "border-accent text-accent")} onClick={() => update(entry.id, { favourite: !entry.favourite })} aria-pressed={entry.favourite}>
@@ -125,13 +130,15 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
 
           <CharactersSection mediaId={m.id} />
 
+          <MediaExtras mediaId={m.id} />
+
           {m.tags.length > 0 && (
             <Section title="Tags">
               <div className="flex flex-wrap gap-2">
                 {tags.map((t) => (
-                  <span key={t.name} className={cn("chip", (t.isMediaSpoiler || t.isGeneralSpoiler) && "border-accent/50 text-accent")} title={t.category}>
+                  <Link key={t.name} href={`/discover?${isManga ? "type=MANGA&" : ""}tags=${encodeURIComponent(t.name)}`} className={cn("chip", (t.isMediaSpoiler || t.isGeneralSpoiler) && "border-accent/50 text-accent")} title={t.category}>
                     {t.name}<span className="text-muted">{t.rank}%</span>
-                  </span>
+                  </Link>
                 ))}
                 {hiddenTags > 0 && (
                   <button className="chip" onClick={() => setShowSpoilers((s) => !s)}>
@@ -144,7 +151,7 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
           )}
 
           {m.relations.edges.length > 0 && (
-            <Section title="Related anime">
+            <Section title="Related titles">
               <Rail>
                 {m.relations.edges.map((e) => (
                   <div key={e.node.id} className="w-32 shrink-0 snap-start sm:w-36">
@@ -157,7 +164,7 @@ export default function AnimePage({ params }: { params: Promise<{ id: string }> 
           )}
 
           {m.recommendations.nodes.length > 0 && (
-            <Section title="Similar anime">
+            <Section title="People also recommend">
               <Rail>
                 {m.recommendations.nodes.filter((n) => n.mediaRecommendation).map((n) => (
                   <div key={n.mediaRecommendation!.id} className="w-32 shrink-0 snap-start sm:w-36"><AnimeCard media={n.mediaRecommendation!} /></div>

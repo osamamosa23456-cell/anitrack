@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
   description: BRAND.tagline,
 };
-export const viewport: Viewport = { themeColor: "#0c0b0e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0b0814", width: "device-width", initialScale: 1 };
 
 // Applies the saved theme before paint (dark by default) to avoid a flash.
 const themeScript = `try{var t=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',t!=='light')}catch(e){document.documentElement.classList.add('dark')}`;

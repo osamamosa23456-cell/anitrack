@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { Eye, EyeOff, ExternalLink, Mic, Users } from "lucide-react";
 import { api } from "@/lib/client/api";
@@ -40,7 +41,7 @@ function SpoilerChip({ text, revealAll }: { text: string; revealAll: boolean }) 
   );
 }
 
-function Description({ raw, revealAll }: { raw: string | null; revealAll: boolean }) {
+export function Description({ raw, revealAll }: { raw: string | null; revealAll: boolean }) {
   const { markdown, spoilers } = useMemo(() => parseCharacterDescription(raw), [raw]);
   if (!markdown) return <p className="text-sm text-muted">AniList has no description for this character.</p>;
   return (
@@ -62,13 +63,13 @@ function Description({ raw, revealAll }: { raw: string | null; revealAll: boolea
 
 function VoiceActor({ va, align = "right" }: { va: Staff; align?: "left" | "right" }) {
   return (
-    <a href={va.siteUrl} target="_blank" rel="noreferrer" className={cn("flex min-w-0 items-center gap-2", align === "right" && "flex-row-reverse text-right")} onClick={(e) => e.stopPropagation()}>
+    <Link href={`/staff/${va.id}`} className={cn("flex min-w-0 items-center gap-2", align === "right" && "flex-row-reverse text-right")} onClick={(e) => e.stopPropagation()}>
       <Cover src={va.image.large} alt={va.name.full ?? "Voice actor"} className="h-14 w-10 shrink-0 rounded-md" />
       <div className="min-w-0">
         <p className="truncate text-xs font-semibold hover:text-accent">{va.name.full}</p>
         <p className="truncate text-[11px] text-muted">{va.name.native ?? va.languageV2}</p>
       </div>
-    </a>
+    </Link>
   );
 }
 
@@ -134,6 +135,7 @@ function CharacterModal({ edge, onClose, lang }: { edge: CharacterEdge | null; o
         </div>
       ) : <p className="mt-2 text-sm text-muted">No voice actor listed on AniList.</p>}
 
+      <Link href={`/character/${c.id}`} className="btn-outline mr-4 mt-5">Everything they appear in</Link>
       <a href={c.siteUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent">
         <ExternalLink className="h-4 w-4" />View on AniList
       </a>
@@ -176,7 +178,7 @@ export function CharactersSection({ mediaId }: { mediaId: number }) {
   if (!loading && !error && edges.length === 0) {
     return (
       <Section title="Characters">
-        <p className="text-sm text-muted">AniList has no characters listed for this anime yet.</p>
+        <p className="text-sm text-muted">AniList has no characters listed for this title yet.</p>
       </Section>
     );
   }

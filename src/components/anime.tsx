@@ -12,7 +12,8 @@ export const titleOf = (m: Pick<MediaCard, "title">, lang: "english" | "romaji" 
   (lang === "english" ? m.title.english || m.title.romaji : m.title.romaji || m.title.english) || m.title.native || "Untitled";
 
 export const SEASON_LABEL: Record<string, string> = { WINTER: "Winter", SPRING: "Spring", SUMMER: "Summer", FALL: "Fall" };
-export const FORMAT_LABEL: Record<string, string> = { TV: "TV", TV_SHORT: "TV Short", MOVIE: "Movie", SPECIAL: "Special", OVA: "OVA", ONA: "ONA", MUSIC: "Music" };
+export const FORMAT_LABEL: Record<string, string> = { TV: "TV", TV_SHORT: "TV Short", MOVIE: "Movie", SPECIAL: "Special", OVA: "OVA", ONA: "ONA", MUSIC: "Music", MANGA: "Manga", NOVEL: "Novel", ONE_SHOT: "One shot" };
+export const mediaHref = (m: Pick<MediaCard, "id" | "type">) => `/${m.type === "MANGA" ? "manga" : "anime"}/${m.id}`;
 export const MEDIA_STATUS_LABEL: Record<string, string> = { FINISHED: "Finished", RELEASING: "Airing", NOT_YET_RELEASED: "Upcoming", CANCELLED: "Cancelled", HIATUS: "Hiatus" };
 
 export function Cover({ src, alt, color, className }: { src?: string | null; alt: string; color?: string | null; className?: string }) {
@@ -80,7 +81,7 @@ export function AnimeCard({ media, rank, footer }: { media: MediaCard; rank?: nu
   const entry = byMedia.get(media.id);
   const title = titleOf(media, profile?.title_language);
   return (
-    <Link href={`/anime/${media.id}`} className="group block animate-fade-up">
+    <Link href={mediaHref(media)} className="group block animate-fade-up">
       <div className="relative">
         <Cover src={media.coverImage?.extraLarge ?? media.coverImage?.large} alt={title} color={media.coverImage?.color} className="aspect-[3/4] rounded-xl ring-1 ring-line transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_18px_40px_-18px_rgb(var(--accent)/.6)]" />
         {rank && <span className="absolute left-2 top-2 rounded-lg bg-black/75 px-2 py-0.5 font-display text-xs font-bold text-white">#{rank}</span>}
@@ -90,11 +91,11 @@ export function AnimeCard({ media, rank, footer }: { media: MediaCard; rank?: nu
             <Star className="h-3 w-3 fill-warn text-warn" />{media.averageScore}%
           </span>
         )}
-        <StatusMenu media={media} compact className="absolute bottom-2 right-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100" />
+        {media.type !== "MANGA" && <StatusMenu media={media} compact className="absolute bottom-2 right-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100" />}
       </div>
       <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug group-hover:text-accent">{title}</p>
       <p className="mt-0.5 text-xs text-muted">
-        {[media.format && FORMAT_LABEL[media.format], media.seasonYear ?? media.startDate?.year, media.episodes ? `${media.episodes} eps` : null].filter(Boolean).join(" · ")}
+        {[media.format && FORMAT_LABEL[media.format], media.seasonYear ?? media.startDate?.year, media.episodes ? `${media.episodes} eps` : media.chapters ? `${media.chapters} ch` : null].filter(Boolean).join(" · ")}
       </p>
       {footer}
     </Link>
@@ -102,7 +103,7 @@ export function AnimeCard({ media, rank, footer }: { media: MediaCard; rank?: nu
 }
 
 export function CardGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">{children}</div>;
+  return <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-6">{children}</div>;
 }
 
 export function Rail({ children }: { children: React.ReactNode }) {

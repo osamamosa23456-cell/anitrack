@@ -8,9 +8,9 @@ import { useTracker } from "@/components/providers";
 import { Cover } from "@/components/anime";
 import { EmptyState, ErrorBox, PageHeader, Stat } from "@/components/ui";
 
-const ACCENT = "#ef3b45";
+const ACCENT = "#f0a63c";
 const AXIS = "#8f8790";
-const STATUS_COLORS: Record<string, string> = { Completed: "#34c780", Watching: ACCENT, Planning: "#38bdf8", "On Hold": "#f0b43c", Dropped: "#71717a", "Needs Confirmation": "#8b5cf6" };
+const STATUS_COLORS: Record<string, string> = { Completed: "#34c780", Watching: ACCENT, Planning: "#38bdf8", "On Hold": "#e0709a", Dropped: "#71717a", "Needs Confirmation": "#8b5cf6" };
 const tooltip = {
   contentStyle: { background: "rgb(var(--surface))", border: "1px solid rgb(var(--line))", borderRadius: 12, fontSize: 12, color: "rgb(var(--fg))" },
   cursor: { fill: "rgba(239,59,69,.08)" },
@@ -108,7 +108,7 @@ export default function StatsPage() {
               <XAxis dataKey="score" stroke={AXIS} fontSize={11} />
               <YAxis allowDecimals={false} stroke={AXIS} fontSize={11} width={28} />
               <Tooltip {...tooltip} />
-              <Bar dataKey="count" name="Titles" fill="#f0b43c" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="count" name="Titles" fill="#d6558a" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
